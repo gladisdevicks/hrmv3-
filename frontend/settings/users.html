@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Admin<span>›</span>User Management</div>
+          <h1>👤 User Management</h1>
+          <p>Manage system users, roles, and account status</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" onclick="showCreateUser()">+ Create User</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div id="userStats" class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px"></div>
+
+      <!-- Filters -->
+      <div class="card mb-4">
+        <div class="card-body" style="padding:12px 16px">
+          <div class="d-flex gap-3 align-center flex-wrap">
+            <input class="form-control" id="searchUsers" placeholder="🔍 Search by name or email..." style="max-width:280px" oninput="filterUsers()">
+            <select class="form-control" id="filterRole" style="max-width:160px" onchange="filterUsers()">
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="hr">HR</option>
+              <option value="manager">Manager</option>
+              <option value="employee">Employee</option>
+            </select>
+            <select class="form-control" id="filterStatus" style="max-width:140px" onchange="filterUsers()">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div id="usersTable"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+requireAuth();
+layout.init('User Management');
+
+const ROLE_COLORS = { admin: '#7C3AED', hr: '#2563EB', manager: '#059669', employee: '#D97706' };
+const ROLE_ICONS  = { admin: '👑', hr: '🏢', manager: '📊', employee: '👤' };
+let allUsers = [];
+
+async function initUsersPage() {
+  if (!auth.requireRole('admin')) return;
+  allUsers = await api.auth.getUsers();
+  renderStats();
+  renderUsers(allUsers);
+}
+
+function renderStats() {
+  const roles = ['admin','hr','manager','employee'];
+  document.getElementById('userStats').innerHTML = roles.map(role => {
+    const count = allUsers.filter(u => u.role === role).length;
+    const color = ROLE_COLORS[role];
+    return `<div class="stat-card" style="border-top:3px solid ${color}">
+      <div class="stat-icon" style="background:${color}20;color:${color}">${ROLE_ICONS[role]}</div>
+      <div><div class="stat-value">${count}</div><div class="stat-label">${role.charAt(0).toUpperCase()+role.slice(1)}s</div></div>
+    </div>`;
+  }).join('');
+}
+
+function filterUsers() {
+  const search = document.getElementById('searchUsers').value.toLowerCase();
+  const role = document.getElementById('filterRole').value;
+  const status = document.getElementById('filterStatus').value;
+  let filtered = allUsers;
+  if (search) filtered = filtered.filter(u =>
+    `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(search));
+  if (role) filtered = filtered.filter(u => u.role === role);
+  if (status === 'active') filtered = filtered.filter(u => u.is_active);
+  if (status === 'inactive') filtered = filtered.filter(u => !u.is_active);
+  renderUsers(filtered);
+}
+
+function renderUsers(users) {
+  if (!users.length) {
+    document.getElementById('usersTable').innerHTML = '<div class="empty-state"><div class="empty-state-icon">👤</div><h3>No users found</h3><p>Try adjusting your filters.</p></div>';
+    return;
+  }
+  document.getElementById('usersTable').innerHTML = `
+    <table class="table">
+      <thead><tr>
+        <th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th>
+      </tr></thead>
+      <tbody>${users.map(u => {
+        const color = ROLE_COLORS[u.role] || '#6B7280';
+        const initl = `${(u.first_name||'')[0]||''}${(u.last_name||'')[0]||''}`.toUpperCase();
+        return `<tr>
+          <td>
+            <div class="d-flex align-center gap-2">
+              <div style="width:36px;height:36px;border-radius:50%;background:${color}20;color:${color};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">${initl}</div>
+              <div>
+                <div class="fw-bold">${u.first_name} ${u.last_name}</div>
+                <div style="font-size:11px;color:var(--text-muted)">${u.username}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:13px">${u.email}</td>
+          <td>
+            <span style="padding:3px 10px;border-radius:20px;background:${color}15;color:${color};font-size:12px;font-weight:600">
+              ${ROLE_ICONS[u.role]||''} ${u.role}
+            </span>
+          </td>
+          <td>
+            <span class="badge ${u.is_active ? 'badge-success' : 'badge-gray'}">${u.is_active ? 'Active' : 'Inactive'}</span>
+          </td>
+          <td style="font-size:12px;color:var(--text-muted)">${u.last_login ? new Date(u.last_login).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'Never'}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-secondary" onclick="editUser(${u.id})">✏️ Edit</button>
+              <button class="btn btn-sm ${u.is_active ? 'btn-warning' : 'btn-success'}" onclick="toggleStatus(${u.id}, ${!u.is_active})">
+                ${u.is_active ? '🔒 Deactivate' : '🔓 Activate'}
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function showCreateUser() {
+  modal.show('Create System User', `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name <span class="required">*</span></label>
+        <input class="form-control" id="cu_first" placeholder="First name"></div>
+      <div class="form-group"><label class="form-label">Last Name <span class="required">*</span></label>
+        <input class="form-control" id="cu_last" placeholder="Last name"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email <span class="required">*</span></label>
+      <input class="form-control" type="email" id="cu_email" placeholder="user@company.com"></div>
+    <div class="form-group"><label class="form-label">Username <span class="required">*</span></label>
+      <input class="form-control" id="cu_uname" placeholder="Unique username"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Role <span class="required">*</span></label>
+        <select class="form-control" id="cu_role">
+          <option value="employee">Employee</option>
+          <option value="manager">Manager</option>
+          <option value="hr">HR</option>
+          <option value="admin">Admin</option>
+        </select></div>
+      <div class="form-group"><label class="form-label">Password <span class="required">*</span></label>
+        <input class="form-control" type="password" id="cu_pw" placeholder="Min 8 characters"></div>
+    </div>`,
+    async () => {
+      const first = document.getElementById('cu_first').value.trim();
+      const last  = document.getElementById('cu_last').value.trim();
+      const email = document.getElementById('cu_email').value.trim();
+      const uname = document.getElementById('cu_uname').value.trim();
+      const pw    = document.getElementById('cu_pw').value;
+      const role  = document.getElementById('cu_role').value;
+      if (!first || !last || !email || !uname || !pw) { toast.error('All fields are required'); return false; }
+      if (pw.length < 8) { toast.error('Password must be at least 8 characters'); return false; }
+      await api.auth.createUser({ first_name: first, last_name: last, email, username: uname, password: pw, role });
+      toast.success('User created successfully!');
+      allUsers = await api.auth.getUsers();
+      renderStats();
+      filterUsers();
+    }, 'Create User');
+}
+
+async function editUser(id) {
+  const user = allUsers.find(u => u.id === id);
+  if (!user) return;
+  modal.show(`Edit User — ${user.first_name} ${user.last_name}`, `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name</label>
+        <input class="form-control" id="eu_first" value="${user.first_name||''}"></div>
+      <div class="form-group"><label class="form-label">Last Name</label>
+        <input class="form-control" id="eu_last" value="${user.last_name||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Role</label>
+      <select class="form-control" id="eu_role">
+        <option value="employee" ${user.role==='employee'?'selected':''}>Employee — Self-service only</option>
+        <option value="manager" ${user.role==='manager'?'selected':''}>Manager — Team management</option>
+        <option value="hr" ${user.role==='hr'?'selected':''}>HR — Full HR access</option>
+        <option value="admin" ${user.role==='admin'?'selected':''}>Admin — Full system access</option>
+      </select></div>
+    <div style="padding:10px 12px;background:var(--gradient-soft);border-radius:8px;font-size:12px;color:var(--text-muted)">
+      ℹ️ The user will need to log out and back in for role changes to take effect.
+    </div>`,
+    async () => {
+      await api.auth.updateUser(id, {
+        first_name: document.getElementById('eu_first').value,
+        last_name: document.getElementById('eu_last').value,
+        role: document.getElementById('eu_role').value,
+      });
+      toast.success('User updated!');
+      allUsers = await api.auth.getUsers();
+      renderStats();
+      filterUsers();
+    }, 'Save Changes');
+}
+
+async function toggleStatus(id, activate) {
+  if (!confirm(`${activate ? 'Activate' : 'Deactivate'} this user?`)) return;
+  try {
+    await api.auth.updateUser(id, { is_active: activate });
+    toast.success(`User ${activate ? 'activated' : 'deactivated'}!`);
+    allUsers = await api.auth.getUsers();
+    renderStats();
+    filterUsers();
+  } catch(e) { toast.error(e.message); }
+}
+
+initUsersPage();
+</script>
+</body>
+</html>

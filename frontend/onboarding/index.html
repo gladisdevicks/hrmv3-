@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Onboarding</div>
+          <h1>🚀 Onboarding & Offboarding</h1>
+          <p>Track employee onboarding progress and manage transition tasks</p>
+        </div>
+        <div class="d-flex gap-2" id="hrActions">
+          <button class="btn btn-secondary" onclick="showTab('offboarding')">📤 Offboarding</button>
+          <button class="btn btn-primary" onclick="showInitOnboarding()">+ Initialize Onboarding</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchOnbTab('onboarding', this)">🚀 Onboarding</button>
+        <button class="tab-btn" onclick="switchOnbTab('my-tasks', this)">✅ My Tasks</button>
+      </div>
+
+      <!-- Onboarding Tab -->
+      <div id="onb-tab-onboarding" class="tab-content active">
+        <div class="filter-bar" id="hrFilter">
+          <div class="search-box"><span>🔍</span>
+            <input type="text" id="onbSearch" placeholder="Search employees..." oninput="debounce(loadOnboardingList,400)()"></div>
+          <select class="form-control" id="filterOnbStatus" onchange="loadOnboardingList()">
+            <option value="">All Progress</option>
+            <option value="pending">Not Started</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div id="onboardingGrid">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </div>
+
+      <!-- My Tasks Tab -->
+      <div id="onb-tab-my-tasks" class="tab-content">
+        <div id="myTasksContent">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script><script src="/js/auth.js"></script><script src="/js/layout.js"></script>
+<script src="/js/onboarding.js"></script>
+<script>
+  if (!requireAuth()) throw '';
+  layout.init('Onboarding');
+  initOnboardingPage();
+</script>
+</body>
+</html>

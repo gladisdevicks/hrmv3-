@@ -1,0 +1,33 @@
+# ===== PYTHON CACHE =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# ===== VIRTUAL ENVIRONMENT =====
+backend/venv/
+
+# ===== SENSITIVE / SECRET =====
+backend/.env
+backend/app/config.py
+
+# ===== DATABASE FILES =====
+backend/instance/hrm.db
+backend/instance/settings.json
+
+# ===== UPLOADS FOLDER =====
+backend/uploads/
+
+# ===== CLAUDE AI SETTINGS =====
+.claude/
+
+# ===== OS FILES =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== DOCKER (optional - keep if you want to share) =====
+# backend/Dockerfile
+
+# ===== LOGS =====
+*.log

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employees — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Employees</div>
+          <h1>👥 Employee Management</h1>
+          <p>Manage your workforce — view, add, and update employee records</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary" onclick="exportEmployees()">⬇️ Export</button>
+          <button class="btn btn-primary" onclick="showAddEmployee()" id="addEmpBtn">+ Add Employee</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="stat-card"><div class="stat-icon purple">👥</div><div><div class="stat-value" id="statTotal">—</div><div class="stat-label">Total Active</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🏢</div><div><div class="stat-value" id="statDepts">—</div><div class="stat-label">Departments</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">💼</div><div><div class="stat-value" id="statFT">—</div><div class="stat-label">Full Time</div></div></div>
+        <div class="stat-card"><div class="stat-icon pink">🔄</div><div><div class="stat-value" id="statContract">—</div><div class="stat-label">Contract/Part-time</div></div></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="search-box flex-1">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search by name, ID, email..." oninput="debounceSearch()">
+        </div>
+        <select class="form-control" id="filterDept" onchange="loadEmployees(1)" style="min-width:160px">
+          <option value="">All Departments</option>
+        </select>
+        <select class="form-control" id="filterStatus" onchange="loadEmployees(1)">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="terminated">Terminated</option>
+          <option value="on_leave">On Leave</option>
+        </select>
+        <select class="form-control" id="filterType" onchange="loadEmployees(1)">
+          <option value="">All Types</option>
+          <option value="full_time">Full Time</option>
+          <option value="part_time">Part Time</option>
+          <option value="contract">Contract</option>
+        </select>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary btn-icon" onclick="setView('card')" id="cardViewBtn" title="Card view">⊞</button>
+          <button class="btn btn-secondary btn-icon" onclick="setView('table')" id="tableViewBtn" title="Table view">☰</button>
+        </div>
+      </div>
+
+      <!-- Employee Grid/Table -->
+      <div id="employeeContainer">
+        <div class="loading-overlay"><span class="spinner"></span> Loading employees...</div>
+      </div>
+      <div id="paginationContainer"></div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script><script src="/js/auth.js"></script><script src="/js/layout.js"></script>
+<script src="/js/employees.js"></script>
+<script>
+  if (!requireAuth()) throw '';
+  layout.init('Employees');
+  initEmployeePage();
+</script>
+</body>
+</html>

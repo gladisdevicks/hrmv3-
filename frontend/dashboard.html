@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — HRM Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+
+      <!-- Welcome Banner -->
+      <div id="welcomeBanner" style="background:var(--gradient);border-radius:var(--radius-lg);padding:24px 28px;margin-bottom:24px;color:white;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h2 id="welcomeText" style="font-size:22px;font-weight:800;margin-bottom:4px;">Good morning! 👋</h2>
+          <p style="opacity:0.85;font-size:14px;">Here's what's happening at your company today.</p>
+        </div>
+        <div style="text-align:right;opacity:0.9;">
+          <div id="currentDate" style="font-size:15px;font-weight:700;"></div>
+          <div id="currentTime" style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;"></div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-icon purple">👥</div><div><div class="stat-value" id="totalEmp">—</div><div class="stat-label">Total Employees</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-value" id="presentToday">—</div><div class="stat-label">Present Today</div><div class="stat-change up" id="attendRate">—</div></div></div>
+        <div class="stat-card"><div class="stat-icon orange">🏖️</div><div><div class="stat-value" id="pendingLeaves">—</div><div class="stat-label">Pending Leaves</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">🔍</div><div><div class="stat-value" id="openJobs">—</div><div class="stat-label">Open Positions</div></div></div>
+        <div class="stat-card"><div class="stat-icon pink">🎫</div><div><div class="stat-value" id="openTickets">—</div><div class="stat-label">Open Tickets</div></div></div>
+        <div class="stat-card"><div class="stat-icon red">🧾</div><div><div class="stat-value" id="pendingExp">—</div><div class="stat-label">Pending Expenses</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">💰</div><div><div class="stat-value" id="monthPayroll">—</div><div class="stat-label">Monthly Payroll</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🚀</div><div><div class="stat-value" id="newHires">—</div><div class="stat-label">New Hires (Month)</div></div></div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Attendance Trend (30 Days)</div>
+          </div>
+          <div class="card-body chart-container">
+            <canvas id="attendanceChart" height="220"></canvas>
+          </div>
+        </div>
+        <div class="card" id="deptChartCard">
+          <div class="card-header">
+            <div class="card-title">🏢 Headcount by Department</div>
+          </div>
+          <div class="card-body chart-container">
+            <canvas id="deptChart" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="card" id="payrollChartCard">
+          <div class="card-header">
+            <div class="card-title">💰 Payroll Trend (6 Months)</div>
+          </div>
+          <div class="card-body chart-container">
+            <canvas id="payrollChart" height="220"></canvas>
+          </div>
+        </div>
+        <div class="card" id="headcountChartCard">
+          <div class="card-header">
+            <div class="card-title">📊 Headcount Growth</div>
+          </div>
+          <div class="card-body chart-container">
+            <canvas id="headcountChart" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="grid-21">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🕐 Today's Attendance</div>
+            <span class="badge badge-purple" id="todayDate"></span>
+          </div>
+          <div class="card-body" id="todayAttendance">
+            <div class="loading-overlay"><span class="spinner"></span> Loading...</div>
+          </div>
+        </div>
+        <div>
+          <div class="card mb-3">
+            <div class="card-header">
+              <div class="card-title">📢 Announcements</div>
+              <button class="btn btn-sm btn-outline" onclick="showAnnouncementModal()" id="createAnnBtn" style="display:none">+ New</button>
+            </div>
+            <div class="card-body" id="announcements">
+              <div class="loading-overlay"><span class="spinner"></span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">🔔 Recent Activity</div></div>
+            <div class="card-body" id="recentActivity">
+              <div class="loading-overlay"><span class="spinner"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+  if (!requireAuth()) throw new Error('Not authenticated');
+  layout.init('Dashboard');
+
+  let attChart, deptChart, payrollChart, headcountChart;
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours();
+    const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const user = auth.getUser();
+    document.getElementById('welcomeText').textContent = `${greeting}, ${user?.first_name || 'there'}! 👋`;
+    document.getElementById('currentDate').textContent = now.toLocaleDateString('en-IN', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    document.getElementById('todayDate').textContent = now.toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  async function loadDashboard() {
+    const isHR = auth.isAdminOrHR();
+    const safe = fn => fn().catch(() => null);
+
+    if (!isHR) {
+      // ── Employee view ──
+      const [myData, attTrend, today, ann, openJobsRaw] = await Promise.all([
+        safe(() => api.dashboard.myDashboard()),
+        safe(() => api.dashboard.attendanceTrend(30)),
+        safe(() => api.attendance.today()),
+        safe(() => api.dashboard.announcements()),
+        safe(() => api.recruitment.jobs({ status: 'open' })),
+      ]);
+
+      const openJobs = Array.isArray(openJobsRaw) ? openJobsRaw : [];
+
+      // Hide HR-only chart cards entirely
+      ['payrollChartCard','deptChartCard','headcountChartCard'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+
+      renderEmployeeStats(myData, openJobs);
+      if (attTrend) renderAttendanceChart(attTrend);
+      renderTodayAttendance(today || []);
+      renderAnnouncements(ann || []);
+      renderActivity([]);
+      return;
+    }
+
+    // ── Admin / HR view ──
+    const [overview, attTrend, payTrend, headTrend, today, ann, activity] = await Promise.all([
+      safe(() => api.dashboard.overview()),
+      safe(() => api.dashboard.attendanceTrend(30)),
+      safe(() => api.dashboard.payrollTrend(6)),
+      safe(() => api.dashboard.headcountTrend(6)),
+      safe(() => api.attendance.today()),
+      safe(() => api.dashboard.announcements()),
+      safe(() => api.dashboard.activities()),
+    ]);
+
+    if (overview) { renderStats(overview); renderDeptChart(overview.by_department); }
+    if (attTrend) renderAttendanceChart(attTrend);
+    if (payTrend?.length) renderPayrollChart(payTrend);
+    else hideChart('payrollChart', 'No payroll data yet');
+    if (headTrend) renderHeadcountChart(headTrend);
+    renderTodayAttendance(today || []);
+    renderAnnouncements(ann || []);
+    renderActivity(activity || []);
+    document.getElementById('createAnnBtn').style.display = 'flex';
+  }
+
+  function hideChart(canvasId, msg) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = 'none';
+    const div = canvas.parentElement;
+    if (msg && div) div.innerHTML += `<div style="text-align:center;padding:40px;color:var(--text-muted);font-size:13px">${msg}</div>`;
+  }
+
+  // ── Employee dashboard ────────────────────────────────────────────────────
+  function renderEmployeeStats(myData, openJobs) {
+    const att = myData?.today_attendance;
+    const attStatus = att ? att.status.replace('_', ' ').toUpperCase() : 'NOT CHECKED IN';
+    const attColor  = !att ? '#6B7280' : att.status === 'absent' ? '#EF4444' : '#10B981';
+    const checkIn   = att?.check_in  ? `In: ${att.check_in}`  : '';
+    const checkOut  = att?.check_out ? ` · Out: ${att.check_out}` : '';
+    const hours     = att?.working_hours ? ` · ${att.working_hours.toFixed(1)}h worked` : '';
+
+    // Job cards — one clickable card per open position
+    const jobCards = openJobs.map(j => `
+      <div class="stat-card" onclick="showJobDetail(${j.id})"
+        style="cursor:pointer;border:1.5px solid rgba(124,58,237,0.25);transition:box-shadow 0.15s,border-color 0.15s"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(124,58,237,0.18)';this.style.borderColor='rgba(124,58,237,0.6)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='rgba(124,58,237,0.25)'">
+        <div class="stat-icon blue" style="flex-shrink:0">🔍</div>
+        <div style="min-width:0;flex:1">
+          <div class="stat-value" style="font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${j.title}</div>
+          <div class="stat-label">${j.department_name || 'General'} · ${j.openings} opening${j.openings > 1 ? 's' : ''}</div>
+          <div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px">View details →</div>
+        </div>
+      </div>`).join('');
+
+    const statsGrid = document.getElementById('statsGrid');
+    if (!statsGrid) return;
+
+    // Columns: 2 fixed cards + 1 per open job (max 4 per row)
+    const totalCards = 2 + openJobs.length;
+    const cols = Math.min(totalCards, 4);
+    statsGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+    statsGrid.innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon" style="background:${attColor}20;color:${attColor}">🕐</div>
+        <div>
+          <div class="stat-value" style="font-size:15px;color:${attColor}">${attStatus}</div>
+          <div class="stat-label">Today's Attendance</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px">${checkIn}${checkOut}${hours}&nbsp;</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🏖️</div>
+        <div>
+          <div class="stat-value">${myData?.pending_leaves ?? 0}</div>
+          <div class="stat-label">Pending Leaves</div>
+        </div>
+      </div>
+      ${jobCards}`;
+  }
+
+  function showJobDetail(jobId) {
+    api.recruitment.getJob(jobId).then(j => {
+      const salary = (j.salary_min || j.salary_max)
+        ? `₹${(j.salary_min || 0).toLocaleString('en-IN')} – ₹${(j.salary_max || 0).toLocaleString('en-IN')}`
+        : 'Not disclosed';
+      const exp = `${j.experience_min ?? 0}–${j.experience_max ?? 0} years`;
+      const deadline = j.deadline
+        ? new Date(j.deadline).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})
+        : 'Open';
+      const jobType = (j.job_type || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      modal.show(`🔍 ${j.title}`, `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <div style="padding:12px;background:var(--bg);border-radius:8px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Department</div>
+            <strong>${j.department_name || '—'}</strong>
+          </div>
+          <div style="padding:12px;background:var(--bg);border-radius:8px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Job Type</div>
+            <strong>${jobType || '—'}</strong>
+          </div>
+          <div style="padding:12px;background:var(--bg);border-radius:8px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Location</div>
+            <strong>${j.location || '—'}</strong>
+          </div>
+          <div style="padding:12px;background:var(--bg);border-radius:8px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Experience Required</div>
+            <strong>${exp}</strong>
+          </div>
+          <div style="padding:12px;background:var(--bg);border-radius:8px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Salary Range</div>
+            <strong>${salary}</strong>
+          </div>
+          <div style="padding:12px;background:var(--bg);border-radius:8px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">Openings · Deadline</div>
+            <strong>${j.openings} position${j.openings > 1 ? 's' : ''} · ${deadline}</strong>
+          </div>
+        </div>
+        ${j.description ? `
+          <div style="margin-bottom:14px">
+            <div style="font-weight:600;margin-bottom:6px;font-size:13px">📄 Description</div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.7;padding:12px;background:var(--bg);border-radius:8px;margin:0">${j.description}</p>
+          </div>` : ''}
+        ${j.requirements ? `
+          <div style="margin-bottom:14px">
+            <div style="font-weight:600;margin-bottom:6px;font-size:13px">✅ Requirements</div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.7;padding:12px;background:var(--bg);border-radius:8px;margin:0">${j.requirements}</p>
+          </div>` : ''}
+        ${j.responsibilities ? `
+          <div>
+            <div style="font-weight:600;margin-bottom:6px;font-size:13px">🎯 Responsibilities</div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.7;padding:12px;background:var(--bg);border-radius:8px;margin:0">${j.responsibilities}</p>
+          </div>` : ''}
+      `, () => false, 'Close');
+    }).catch(() => toast.error('Could not load job details'));
+  }
+
+  // ── HR/Admin stats ────────────────────────────────────────────────────────
+  function renderStats(d) {
+    document.getElementById('totalEmp').textContent = d.total_employees || 0;
+    document.getElementById('presentToday').textContent = d.present_today || 0;
+    document.getElementById('attendRate').textContent = `${d.attendance_rate || 0}% attendance`;
+    document.getElementById('pendingLeaves').textContent = d.pending_leaves || 0;
+    document.getElementById('openJobs').textContent = d.open_jobs || 0;
+    document.getElementById('openTickets').textContent = d.open_tickets || 0;
+    document.getElementById('pendingExp').textContent = d.pending_expenses || 0;
+    document.getElementById('monthPayroll').textContent = formatCurrency(d.monthly_payroll);
+    document.getElementById('newHires').textContent = d.new_hires_this_month || 0;
+  }
+
+  function renderAttendanceChart(data) {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    if (attChart) attChart.destroy();
+    attChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d => new Date(d.date).toLocaleDateString('en-IN', {day:'numeric',month:'short'})),
+        datasets: [
+          { label: 'Present', data: data.map(d => d.present), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4 },
+          { label: 'Absent',  data: data.map(d => d.absent),  borderColor: '#EF4444', backgroundColor: 'rgba(239,68,68,0.1)',  fill: true, tension: 0.4 },
+          { label: 'Late',    data: data.map(d => d.late),    borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.4 },
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+    });
+  }
+
+  function renderDeptChart(data) {
+    if (!data?.length) return;
+    const ctx = document.getElementById('deptChart').getContext('2d');
+    if (deptChart) deptChart.destroy();
+    const colors = ['#7C3AED','#EC4899','#10B981','#3B82F6','#F59E0B','#EF4444','#8B5CF6'];
+    deptChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: data.map(d => d.department),
+        datasets: [{ data: data.map(d => d.count), backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'right' } } }
+    });
+  }
+
+  function renderPayrollChart(data) {
+    const ctx = document.getElementById('payrollChart').getContext('2d');
+    if (payrollChart) payrollChart.destroy();
+    payrollChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.label),
+        datasets: [{ label: 'Net Payroll (₹)', data: data.map(d => d.total), backgroundColor: 'rgba(124,58,237,0.8)', borderRadius: 6 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  }
+
+  function renderHeadcountChart(data) {
+    const ctx = document.getElementById('headcountChart').getContext('2d');
+    if (headcountChart) headcountChart.destroy();
+    headcountChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d => d.label),
+        datasets: [{ label: 'Headcount', data: data.map(d => d.headcount), borderColor: '#EC4899', backgroundColor: 'rgba(236,72,153,0.1)', fill: true, tension: 0.4, pointRadius: 5 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false } } }
+    });
+  }
+
+  function renderTodayAttendance(data) {
+    const el = document.getElementById('todayAttendance');
+    const user = auth.getUser();
+    const isHR = auth.isAdminOrHR();
+
+    // Employees only see their own record
+    if (!isHR && user?.employee_id) {
+      data = data.filter(r => r.employee_id === user.employee_id);
+    }
+
+    if (!data?.length) {
+      el.innerHTML = '<div class="empty-state" style="padding:30px"><div class="empty-state-icon">🕐</div><p>No attendance records for today yet.</p></div>';
+      return;
+    }
+
+    el.innerHTML = `<div class="table-responsive"><table class="table">
+      <thead><tr>
+        ${isHR ? '<th>Employee</th>' : ''}
+        <th>Check In</th><th>Check Out</th><th>Status</th><th>Hours</th>
+      </tr></thead>
+      <tbody>${data.map(r => `<tr>
+        ${isHR ? `<td><strong>${r.employee_name || '-'}</strong></td>` : ''}
+        <td>${formatTime(r.check_in)}</td>
+        <td>${formatTime(r.check_out)}</td>
+        <td>${getStatusBadge(r.status === 'late' ? 'present' : r.status)}</td>
+        <td>${r.working_hours ? r.working_hours.toFixed(1) + 'h' : '-'}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+
+  function renderAnnouncements(data) {
+    const el = document.getElementById('announcements');
+    if (!data?.length) { el.innerHTML = '<p class="text-muted text-center" style="padding:16px">No announcements</p>'; return; }
+    el.innerHTML = data.slice(0, 5).map(a => `
+      <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span class="badge badge-${a.priority === 'high' ? 'danger' : 'info'}">${a.priority}</span>
+          <strong style="font-size:13px">${a.title}</strong>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted)">${(a.content || '').slice(0, 100)}${(a.content || '').length > 100 ? '...' : ''}</p>
+        <div style="font-size:11px;color:var(--text-light);margin-top:4px">${formatDate(a.published_at)}</div>
+      </div>`).join('');
+  }
+
+  function renderActivity(data) {
+    const el = document.getElementById('recentActivity');
+    if (!data?.length) { el.innerHTML = '<p class="text-muted text-center" style="padding:16px">No recent activity</p>'; return; }
+    el.innerHTML = `<div class="timeline">${data.slice(0, 8).map(l => `
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-time">${formatDate(l.timestamp)}</div>
+          <div class="timeline-text"><strong>${l.user_name}</strong> — ${l.action} in ${l.module || 'system'}</div>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+
+  function showAnnouncementModal() {
+    modal.show('Create Announcement', `
+      <div class="form-group"><label class="form-label">Title <span class="required">*</span></label>
+        <input type="text" class="form-control" id="annTitle" placeholder="Announcement title"></div>
+      <div class="form-group"><label class="form-label">Content</label>
+        <textarea class="form-control" id="annContent" rows="4" placeholder="Announcement content..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Priority</label>
+          <select class="form-control" id="annPriority">
+            <option value="normal">Normal</option><option value="high">High</option>
+          </select></div>
+        <div class="form-group"><label class="form-label">Category</label>
+          <select class="form-control" id="annCategory">
+            <option value="general">General</option><option value="hr">HR</option>
+            <option value="it">IT</option><option value="finance">Finance</option>
+          </select></div>
+      </div>`, async () => {
+      const title = document.getElementById('annTitle').value;
+      if (!title) { toast.error('Title is required'); return false; }
+      await api.dashboard.createAnnouncement({
+        title, content: document.getElementById('annContent').value,
+        priority: document.getElementById('annPriority').value,
+        category: document.getElementById('annCategory').value,
+      });
+      toast.success('Announcement created!');
+      loadDashboard();
+    });
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

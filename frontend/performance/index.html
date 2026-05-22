@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Performance</div>
+          <h1>🎯 Performance Management</h1>
+          <p>Track OKRs, KPIs, reviews, and employee goals</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary" onclick="showTab('goals')">🎯 Goals</button>
+          <button class="btn btn-primary" onclick="showCreateReview()" id="createReviewBtn">+ New Review</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchMainTab('reviews', this)">📋 Reviews</button>
+        <button class="tab-btn" onclick="switchMainTab('goals', this)">🎯 Goals</button>
+        <button class="tab-btn" onclick="switchMainTab('my-stats', this)">📊 My Stats</button>
+      </div>
+
+      <!-- Reviews Tab -->
+      <div id="tab-reviews" class="tab-content active">
+        <div class="filter-bar">
+          <select class="form-control" id="filterReviewStatus" onchange="loadReviews()">
+            <option value="">All Status</option>
+            <option value="draft">Draft</option><option value="submitted">Submitted</option>
+            <option value="acknowledged">Acknowledged</option><option value="completed">Completed</option>
+          </select>
+          <select class="form-control" id="filterReviewEmp" onchange="loadReviews()" style="display:none">
+            <option value="">All Employees</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0" id="reviewsTable">
+            <div class="loading-overlay"><span class="spinner"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goals Tab -->
+      <div id="tab-goals" class="tab-content">
+        <div class="d-flex justify-between mb-3">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <select class="form-control" id="filterGoalStatus" onchange="loadGoals()">
+              <option value="">All Goals</option>
+              <option value="active">Active</option><option value="completed">Completed</option>
+            </select>
+            <select class="form-control" id="filterGoalEmp" onchange="loadGoals()" style="display:none">
+              <option value="">All Employees</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="showCreateGoal()" style="margin-left:12px">+ New Goal</button>
+        </div>
+        <div id="goalsGrid">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </div>
+
+      <!-- My Stats Tab -->
+      <div id="tab-my-stats" class="tab-content">
+        <div id="myStatsContent">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script><script src="/js/auth.js"></script><script src="/js/layout.js"></script>
+<script src="/js/performance.js"></script>
+<script>
+  if (!requireAuth()) throw '';
+  layout.init('Performance');
+  initPerformancePage();
+</script>
+</body>
+</html>

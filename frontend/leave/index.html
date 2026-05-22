@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Management — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Leave</div>
+          <h1>🏖️ Leave & Holiday Management</h1>
+          <p>Apply for leave, manage approvals, and track balances</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary" id="manageTypesBtn" onclick="showLeaveTypes()" style="display:none">⚙️ Leave Types</button>
+          <button class="btn btn-primary" onclick="showApplyLeave()">+ Apply Leave</button>
+        </div>
+      </div>
+
+      <!-- Leave Balance Cards -->
+      <div id="leaveBalanceCards" class="mb-4"></div>
+
+      <!-- Pending Approvals (HR/Manager) -->
+      <div id="pendingApprovalsSection" class="card mb-4" style="display:none">
+        <div class="card-header">
+          <div class="card-title">⏳ Pending Approvals</div>
+          <span class="badge badge-warning" id="pendingCount">0</span>
+        </div>
+        <div class="card-body" style="padding:0" id="pendingApprovalsList"></div>
+      </div>
+
+      <!-- Leave Requests -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Leave Requests</div>
+          <div class="d-flex gap-2">
+            <select class="form-control" id="filterStatus" onchange="loadRequests()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select class="form-control" id="filterEmp" onchange="loadRequests()" style="display:none">
+              <option value="">All Employees</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0" id="leaveRequestsTable">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script><script src="/js/auth.js"></script><script src="/js/layout.js"></script>
+<script src="/js/leave.js"></script>
+<script>
+  if (!requireAuth()) throw '';
+  layout.init('Leave Management');
+  initLeavePage();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruitment — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Recruitment</div>
+          <h1>🔍 Recruitment & ATS</h1>
+          <p>Manage job postings, track applicants, and streamline hiring</p>
+        </div>
+        <div class="d-flex gap-2" id="hrActions">
+          <button class="btn btn-secondary" onclick="switchRecTab('applications',this)">👥 All Applications</button>
+          <button class="btn btn-primary" onclick="showAddJob()">+ Post Job</button>
+        </div>
+      </div>
+
+      <!-- Pipeline Stats -->
+      <div id="pipelineStats" class="mb-4"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchRecTab('jobs',this)">💼 Job Postings</button>
+        <button class="tab-btn" onclick="switchRecTab('applications',this)">📋 Applications</button>
+        <button class="tab-btn" onclick="switchRecTab('pipeline',this)">📊 Pipeline</button>
+      </div>
+
+      <!-- Jobs Tab -->
+      <div id="rec-tab-jobs" class="tab-content active">
+        <div class="filter-bar">
+          <select class="form-control" id="filterJobStatus" onchange="loadJobs()">
+            <option value="">All Status</option>
+            <option value="open">Open</option><option value="closed">Closed</option><option value="on_hold">On Hold</option>
+          </select>
+          <div class="search-box"><span>🔍</span>
+            <input type="text" id="jobSearch" placeholder="Search jobs..." oninput="debounce(loadJobs,400)()"></div>
+        </div>
+        <div id="jobsGrid"><div class="loading-overlay"><span class="spinner"></span></div></div>
+      </div>
+
+      <!-- Applications Tab -->
+      <div id="rec-tab-applications" class="tab-content">
+        <div class="filter-bar">
+          <select class="form-control" id="filterAppJob" onchange="loadApplications()"><option value="">All Jobs</option></select>
+          <select class="form-control" id="filterAppStatus" onchange="loadApplications()">
+            <option value="">All Status</option>
+            <option value="applied">Applied</option><option value="screening">Screening</option>
+            <option value="interview_scheduled">Interview Scheduled</option><option value="interviewed">Interviewed</option>
+            <option value="shortlisted">Shortlisted</option><option value="offered">Offered</option>
+            <option value="hired">Hired</option><option value="rejected">Rejected</option>
+          </select>
+          <div class="search-box"><span>🔍</span>
+            <input type="text" id="appSearch" placeholder="Search candidates..."></div>
+          <button class="btn btn-primary btn-sm" onclick="showAddApplication()">+ Add Candidate</button>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0" id="applicationsTable">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div></div>
+      </div>
+
+      <!-- Pipeline Tab -->
+      <div id="rec-tab-pipeline" class="tab-content">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Hiring Funnel</div></div>
+            <div class="card-body chart-container"><canvas id="pipelineChart" height="280"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Pipeline Summary</div></div>
+            <div class="card-body" id="pipelineSummary"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script><script src="/js/auth.js"></script><script src="/js/layout.js"></script>
+<script src="/js/recruitment.js"></script>
+<script>
+  if (!requireAuth()) throw '';
+  layout.init('Recruitment');
+  initRecruitmentPage();
+</script>
+</body>
+</html>

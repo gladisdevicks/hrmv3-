@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk — HRM Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-content">
+    <div id="navbar-container"></div>
+    <div class="page-content fade-in">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-breadcrumb"><a href="/dashboard.html">Dashboard</a><span>›</span>Helpdesk</div>
+          <h1>🎫 HR Helpdesk</h1>
+          <p>Raise tickets and get HR support efficiently</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" onclick="showRaiseTicket()">+ New Ticket</button>
+        </div>
+      </div>
+
+      <!-- Stats (HR only) -->
+      <div id="helpdeskStats" class="stat-grid mb-4"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchHDTab('my-tickets', this)">🎫 My Tickets</button>
+        <button class="tab-btn" id="allTicketsTab" onclick="switchHDTab('all-tickets', this)">📋 All Tickets</button>
+      </div>
+
+      <!-- My Tickets Tab -->
+      <div id="hd-tab-my-tickets" class="tab-content active">
+        <div class="filter-bar">
+          <select class="form-control" id="filterMyStatus" onchange="loadMyTickets()">
+            <option value="">All Status</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select class="form-control" id="filterMyPriority" onchange="loadMyTickets()">
+            <option value="">All Priority</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+        <div id="myTicketsGrid">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </div>
+
+      <!-- All Tickets Tab (HR only) -->
+      <div id="hd-tab-all-tickets" class="tab-content">
+        <div class="filter-bar">
+          <select class="form-control" id="filterAllStatus" onchange="loadAllTickets()">
+            <option value="">All Status</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select class="form-control" id="filterAllCategory" onchange="loadAllTickets()">
+            <option value="">All Categories</option>
+            <option value="payroll">Payroll</option>
+            <option value="leave">Leave</option>
+            <option value="attendance">Attendance</option>
+            <option value="it_support">IT Support</option>
+            <option value="hr_policy">HR Policy</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0" id="allTicketsTable">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/api.js"></script><script src="/js/auth.js"></script><script src="/js/layout.js"></script>
+<script src="/js/helpdesk.js"></script>
+<script>
+  if (!requireAuth()) throw '';
+  layout.init('Helpdesk');
+  initHelpdeskPage();
+</script>
+</body>
+</html>

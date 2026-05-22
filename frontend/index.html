@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRM Pro — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #7C3AED;
+      --secondary: #EC4899;
+      --gradient: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--gradient);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .login-container {
+      display: flex;
+      width: 100%; max-width: 960px;
+      min-height: 580px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+    }
+    .login-left {
+      flex: 1;
+      background: linear-gradient(160deg, #4C1D95, #7C3AED, #EC4899);
+      padding: 48px;
+      display: flex; flex-direction: column;
+      color: white; position: relative; overflow: hidden;
+    }
+    .login-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; position: relative; }
+    .login-logo-icon {
+      width: 48px; height: 48px; background: rgba(255,255,255,0.2);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900;
+    }
+    .login-logo-text h2 { font-size: 22px; font-weight: 800; }
+    .login-logo-text span { font-size: 12px; opacity: 0.7; }
+    .login-hero { position: relative; flex: 1; }
+    .login-hero h1 { font-size: 34px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+    .login-hero p { font-size: 15px; opacity: 0.8; max-width: 320px; line-height: 1.6; }
+    .login-features { margin-top: 40px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+    .login-feature { display: flex; align-items: center; gap: 10px; }
+    .login-feature-icon {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .login-feature span { font-size: 13px; opacity: 0.9; }
+    .circles {
+      position: absolute; bottom: -30px; right: -30px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      border: 40px solid rgba(255,255,255,0.05);
+    }
+    .circles2 {
+      position: absolute; bottom: 40px; right: 40px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .login-right {
+      width: 420px;
+      background: white;
+      padding: 48px;
+      display: flex; flex-direction: column;
+    }
+    .login-form-header { margin-bottom: 32px; }
+    .login-form-header h2 { font-size: 26px; font-weight: 800; color: #1F2937; }
+    .login-form-header p { font-size: 14px; color: #6B7280; margin-top: 4px; }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+    .form-control {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 10px; font-size: 14px;
+      color: #1F2937; outline: none;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .form-control:focus { border-color: #7C3AED; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+    .form-control::placeholder { color: #9CA3AF; }
+    .input-with-icon { position: relative; }
+    .input-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; cursor: pointer; font-size: 16px; }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .remember-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
+    .remember-label input[type="checkbox"] { accent-color: #7C3AED; }
+    .forgot-link { font-size: 13px; color: #7C3AED; text-decoration: none; font-weight: 600; }
+    .forgot-link:hover { text-decoration: underline; }
+    .btn-login {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #7C3AED, #EC4899);
+      color: white; border: none;
+      border-radius: 10px; font-size: 15px;
+      font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+      transition: all 0.2s; font-family: inherit;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.45); }
+    .btn-login:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+    .error-msg {
+      background: #FEF2F2; border: 1px solid #FECACA;
+      color: #DC2626; padding: 10px 14px;
+      border-radius: 8px; font-size: 13px;
+      margin-bottom: 16px; display: none;
+    }
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 768px) {
+      .login-left { display: none; }
+      .login-right { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-left">
+      <div class="login-logo">
+        <div class="login-logo-icon">H</div>
+        <div class="login-logo-text">
+          <h2>HRM Pro</h2>
+          <span>Enterprise HR Management</span>
+        </div>
+      </div>
+      <div class="login-hero">
+        <h1>Manage Your Team with Confidence</h1>
+        <p>Complete HR solution covering the entire employee lifecycle — from hire to retire.</p>
+      </div>
+      <div class="login-features">
+        <div class="login-feature"><div class="login-feature-icon">👥</div><span>Employee Information & Lifecycle</span></div>
+        <div class="login-feature"><div class="login-feature-icon">💰</div><span>Payroll & Salary Management</span></div>
+        <div class="login-feature"><div class="login-feature-icon">📊</div><span>Performance & Goal Tracking</span></div>
+        <div class="login-feature"><div class="login-feature-icon">🔍</div><span>ATS & Recruitment Pipeline</span></div>
+        <div class="login-feature"><div class="login-feature-icon">🎓</div><span>Learning & Development</span></div>
+        <div class="login-feature"><div class="login-feature-icon">🔒</div><span>Role-Based Access Control</span></div>
+      </div>
+      <div class="circles"></div>
+      <div class="circles2"></div>
+    </div>
+    <div class="login-right">
+      <div class="login-form-header">
+        <h2>Welcome back 👋</h2>
+        <p>Sign in to your HRM account to continue</p>
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" id="email" placeholder="you@company.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-with-icon">
+            <input type="password" class="form-control" id="password" placeholder="••••••••" required autocomplete="current-password" id="pwInput">
+            <span class="input-icon" onclick="togglePw()">👁</span>
+          </div>
+        </div>
+        <div class="form-footer">
+          <label class="remember-label">
+            <input type="checkbox" id="remember"> Remember me
+          </label>
+          <a href="#" class="forgot-link" onclick="forgotPassword()">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-login" id="loginBtn">Sign In</button>
+      </form>
+    </div>
+  </div>
+    </div>
+  </div>
+  <script>
+    const API_BASE = 'http://localhost:5000/api';
+    if (localStorage.getItem('hrm_token')) window.location.href = '/dashboard.html';
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errDiv = document.getElementById('errorMsg');
+      errDiv.style.display = 'none';
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Signing in...';
+      try {
+        const emailVal = document.getElementById('email').value;
+
+        // Check allowed domain
+        const pubSettings = await fetch(`${API_BASE}/settings/public`).then(r => r.json()).catch(() => ({}));
+        const allowedDomain = pubSettings.allowed_domain || '';
+        if (allowedDomain && !emailVal.endsWith('@' + allowedDomain)) {
+          throw new Error(`Only @${allowedDomain} email addresses are allowed`);
+        }
+
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: emailVal,
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem('hrm_token', data.access_token);
+        localStorage.setItem('hrm_user', JSON.stringify(data.user));
+        window.location.href = '/dashboard.html';
+      } catch(err) {
+        errDiv.textContent = err.message || 'Invalid credentials. Please try again.';
+        errDiv.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+    function togglePw() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+    function forgotPassword() {
+      alert('Please contact your HR administrator to reset your password.\nEmail: hr@yourcompany.com');
+    }
+  </script>
+</body>
+</html>
